@@ -21,6 +21,8 @@ privileged:
 map:
   - type: app_config
     read_only: false
+  - type: homeassistant_config
+    read_only: false
 webui: "https://[HOST]:[PORT:443]/"
 ports:
   443/tcp: 11443
@@ -52,6 +54,7 @@ ports_description:
   8882/tcp: Hotspot portal redirection (HTTP)
 options:
   UOS_SYSTEM_IP: ""
+  UOS_BACKUP_DIR: ""
   reduce_resources:
     UOS_TUNING: false
     UOS_JVM_MAX_HEAP_MB: 1024
@@ -64,6 +67,7 @@ options:
     UOS_JVM_EXTRA_OPTS: ""
 schema:
   UOS_SYSTEM_IP: str?
+  UOS_BACKUP_DIR: str?
   reduce_resources:
     UOS_TUNING: bool
     UOS_JVM_MAX_HEAP_MB: int(0,16384)

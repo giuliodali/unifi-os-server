@@ -17,6 +17,12 @@ if [ -f /data/options.json ]; then
         export UOS_SYSTEM_IP="$HA_SYSTEM_IP"
     fi
 
+    # Optional folder for UniFi Network autobackups (empty = stock location)
+    HA_BACKUP_DIR=$(jq -r '.UOS_BACKUP_DIR // empty' /data/options.json)
+    if [ -n "$HA_BACKUP_DIR" ]; then
+        export UOS_BACKUP_DIR="$HA_BACKUP_DIR"
+    fi
+
     # Map the "reduce_resources" option group to UOS_* environment variables
     for opt in UOS_TUNING UOS_JVM_MAX_HEAP_MB UOS_JVM_RETURN_MEMORY UOS_JVM_EXTRA_OPTS UOS_DISABLE_UNUSED_MONGODB \
                UOS_RABBITMQ_SCHEDULERS UOS_JOURNAL_MAX_MB UOS_MASK_HOUSEKEEPING_TIMERS \
@@ -172,6 +178,31 @@ if [ -n "${UOS_SYSTEM_IP+1}" ]; then
         else
             echo "system_ip=$UOS_SYSTEM_IP" >> "$UNIFI_SYSTEM_PROPERTIES"
         fi
+    fi
+fi
+
+# Optional: keep UniFi Network autobackups in another folder (UOS_BACKUP_DIR).
+# The folder is bind-mounted over the stock autobackup location, so UniFi is
+# unaware of it. Unset or empty keeps the stock behaviour.
+if [ -n "${UOS_BACKUP_DIR:-}" ]; then
+    BACKUP_SRC="/var/lib/unifi/backup/autobackup"
+    if [[ "$UOS_BACKUP_DIR" != /* ]]; then
+        echo "UOS_BACKUP_DIR must be an absolute path, ignoring: $UOS_BACKUP_DIR"
+    elif mkdir -p "$UOS_BACKUP_DIR" "$BACKUP_SRC"; then
+        # The unifi user must be able to write there: copy owner and mode from the stock folder
+        chown --reference="$BACKUP_SRC" "$UOS_BACKUP_DIR"
+        chmod --reference="$BACKUP_SRC" "$UOS_BACKUP_DIR"
+        # Carry over backups already in the stock folder (never overwriting) so the mount does not hide them
+        if [ -n "$(ls -A "$BACKUP_SRC" 2>/dev/null)" ]; then
+            cp -an "$BACKUP_SRC"/. "$UOS_BACKUP_DIR"/
+        fi
+        if mount --bind "$UOS_BACKUP_DIR" "$BACKUP_SRC"; then
+            echo "UniFi autobackups go to $UOS_BACKUP_DIR"
+        else
+            echo "Could not mount $UOS_BACKUP_DIR, autobackups stay in the default folder"
+        fi
+    else
+        echo "Could not create $UOS_BACKUP_DIR, autobackups stay in the default folder"
     fi
 fi
 

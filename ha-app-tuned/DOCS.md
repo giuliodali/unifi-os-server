@@ -47,3 +47,11 @@ separate from the original app. To test with your real configuration:
 4. Start this app. To go back, stop it and start the original again. Its data is untouched.
 
 Alternatively, take a backup in UniFi OS (**Settings → Backups**) and restore it in this app.
+
+### Autobackup folder
+
+By default UniFi Network writes its automatic backups inside the app's own storage (`addon_configs/<slug>/var/lib/unifi/backup/autobackup`), which Home Assistant itself cannot read. Set **Autobackup folder** to save them somewhere Home Assistant can, for example `/homeassistant/backup/unifi`, which is `/config/backup/unifi` as Home Assistant sees it. Leave it empty to keep the default.
+
+- The path must be absolute and inside a folder the app can write to. The app gets access to Home Assistant's `/config` folder (as `/homeassistant`) for this.
+- Backups already in the default folder are copied across (never overwriting), so none are hidden.
+- Takes effect on restart. Clearing the option and restarting goes back to the default folder.

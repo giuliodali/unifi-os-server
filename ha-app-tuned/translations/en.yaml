@@ -4,6 +4,12 @@ configuration:
     description: >-
       Hostname (recommended) or IP address devices use for inform.
       If left empty, the IP address of Home Assistant's primary network interface is used.
+  UOS_BACKUP_DIR:
+    name: Autobackup folder
+    description: >-
+      Optional. Save UniFi Network autobackups to this folder instead of the app's own
+      storage, for example /homeassistant/backup/unifi (that is /config/backup/unifi in
+      Home Assistant). Empty keeps the default. Takes effect on restart.
   reduce_resources:
     name: Reduce Resources
     description: >-

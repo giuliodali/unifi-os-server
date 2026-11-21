@@ -35,6 +35,14 @@ In the app's **Configuration** tab these options are grouped under **Reduce Reso
 
 All UniFi OS Server data (`/data`, `/persistent`, `/var/log`, `/srv`, `/var/lib/unifi`, `/var/lib/mongodb`, and `/etc/rabbitmq/ssl`) is kept in the app's config folder (`addon_configs/<slug>`) and included in Home Assistant backups. Uninstalling the app keeps this folder unless you choose to also delete the app's data.
 
+### Autobackup folder
+
+By default UniFi Network writes its automatic backups inside the app's own storage (`addon_configs/<slug>/var/lib/unifi/backup/autobackup`), which Home Assistant itself cannot read. Set **Autobackup folder** to save them somewhere Home Assistant can, for example `/homeassistant/backup/unifi`, which is `/config/backup/unifi` as Home Assistant sees it. Leave it empty to keep the default.
+
+- The path must be absolute and inside a folder the app can write to. The app gets access to Home Assistant's `/config` folder (as `/homeassistant`) for this.
+- Backups already in the default folder are copied across (never overwriting), so none are hidden.
+- Takes effect on restart. Clearing the option and restarting goes back to the default folder.
+
 ## Ports
 
 | Host port | Usage |
