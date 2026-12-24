@@ -18,6 +18,7 @@ env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
 
+# Builds the custom image published from this fork.
 jobs:
   build:
     runs-on: ubuntu-26.04
